@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Coins, Heart, Play, FastForward, RotateCcw, Shield, Swords, Trophy, Sparkles, Crown, Volume2, VolumeX } from 'lucide-react';
+import { Coins, Heart, Play, FastForward, RotateCcw, Shield, Swords, Trophy, Sparkles, Crown, Volume2, VolumeX, Layers, BarChart3, X } from 'lucide-react';
 import { DIGIMONS, LEVEL_XP_REQUIRED } from './data/digimons';
 import { CREST_ITEMS, CREST_LIST } from './data/items';
 import { STAGE_WAVES } from './data/stages';
@@ -62,6 +62,7 @@ export default function App() {
   const [beams, setBeams] = useState<BeamEffect[]>([]);
   const [speedMult, setSpeedMult] = useState<1 | 2>(1);
   const [muted, setMuted] = useState(false);
+  const [mobileDrawer, setMobileDrawer] = useState<'none' | 'synergy' | 'info'>('none');
   const [battleBanner, setBattleBanner] = useState<string | null>(null);
   const [evoEvent, setEvoEvent] = useState<EvolutionEvent | null>(null);
 
@@ -378,7 +379,7 @@ export default function App() {
       const now = Date.now();
       setFloats((prev) => [...prev.filter((f) => now - f.createdAt < 900), ...res.floats]);
       setBeams((prev) => [
-        ...prev.filter((b) => now - b.createdAt < (b.isSkill ? 640 : 340)),
+        ...prev.filter((b) => now - b.createdAt < (b.isSkill ? 880 : 420)),
         ...res.beams,
       ]);
 
@@ -473,19 +474,22 @@ export default function App() {
   const maxDps = Math.max(1, dpsList[0]?.damageDealt ?? 1);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#060a13] text-slate-100 overflow-hidden">
-      {/* 상단 TFT 스타일 HUD + 스테이지 트랙 바 */}
-      <header className="h-14 bg-[#090f1d]/95 border-b border-slate-800 px-4 flex items-center justify-between shrink-0 gap-3">
-        {/* 좌측 타이틀 */}
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#f59e0b]" />
-          <h1 className="text-sm font-black tracking-wider bg-gradient-to-r from-amber-300 via-cyan-200 to-sky-400 bg-clip-text text-transparent">
+    <div className="h-[100dvh] w-screen flex flex-col bg-[#060a13] text-slate-100 overflow-hidden">
+      {/* 상단 TFT 스타일 HUD (모바일 슬림 대응 + 데스크톱 풀 스테이지 트랙) */}
+      <header className="h-12 lg:h-14 bg-[#090f1d]/95 border-b border-slate-800 px-2.5 lg:px-4 flex items-center justify-between shrink-0 gap-2">
+        {/* 좌측 타이틀 + 모바일 스테이지 */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#f59e0b]" />
+          <h1 className="text-xs lg:text-sm font-black tracking-wider bg-gradient-to-r from-amber-300 via-cyan-200 to-sky-400 bg-clip-text text-transparent">
             DIGI-CHESS
           </h1>
+          <span className="lg:hidden text-[11px] font-mono font-black text-amber-300 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+            {currentWave.label}
+          </span>
         </div>
 
-        {/* 중앙: TFT 스타일 스테이지 진행 트랙 */}
-        <div className="flex items-center gap-1.5 bg-slate-950/90 px-3 py-1.5 rounded-xl border border-slate-800">
+        {/* 중앙: 데스크톱 TFT 스테이지 진행 트랙 */}
+        <div className="hidden lg:flex items-center gap-1.5 bg-slate-950/90 px-3 py-1.5 rounded-xl border border-slate-800">
           <span className="text-xs font-mono font-black text-amber-300 mr-1">{currentWave.label}</span>
           <div className="flex items-center gap-1">
             {STAGE_WAVES.map((w, i) => {
@@ -518,24 +522,24 @@ export default function App() {
         </div>
 
         {/* 우측: HP / 슬롯 / 골드 / 전투 시작 */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="flex items-center gap-1.5 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800 text-xs font-bold">
-            <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
+        <div className="flex items-center gap-1.5 lg:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1 bg-slate-900 px-2 py-1 rounded-lg border border-slate-800 text-[11px] lg:text-xs font-bold">
+            <Heart className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-rose-500 fill-rose-500" />
             <span className="font-mono text-rose-200">{playerHp}</span>
           </div>
-          <div className="flex items-center gap-1.5 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800 text-xs font-bold">
-            <Swords className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="flex items-center gap-1 bg-slate-900 px-2 py-1 rounded-lg border border-slate-800 text-[11px] lg:text-xs font-bold">
+            <Swords className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-cyan-400" />
             <span className="font-mono text-cyan-200">
               {usedSlots}/{level}
             </span>
           </div>
-          <div className="flex items-center gap-1 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800 text-xs font-bold">
-            <Coins className="w-3.5 h-3.5 text-amber-400" />
+          <div className="flex items-center gap-1 bg-slate-900 px-2 py-1 rounded-lg border border-slate-800 text-[11px] lg:text-xs font-bold">
+            <Coins className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-amber-400" />
             <span className="font-mono text-amber-300">{gold}G</span>
           </div>
           {streak !== 0 && (
             <span
-              className={`text-[10px] font-bold px-2 py-1 rounded-md border ${
+              className={`hidden sm:inline text-[10px] font-bold px-2 py-1 rounded-md border ${
                 streak > 0
                   ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-300'
                   : 'bg-rose-950/80 border-rose-500/50 text-rose-300'
@@ -548,21 +552,21 @@ export default function App() {
           {phase === 'prep' ? (
             <button
               onClick={startCombat}
-              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-[0_0_16px_rgba(245,158,11,0.45)]"
+              className="px-2.5 lg:px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-[11px] lg:text-xs flex items-center gap-1 shadow-[0_0_16px_rgba(245,158,11,0.45)]"
             >
-              <Play className="w-3.5 h-3.5 fill-slate-950" />
-              전투 시작!
+              <Play className="w-3 h-3 lg:w-3.5 lg:h-3.5 fill-slate-950" />
+              전투!
             </button>
           ) : phase === 'combat' ? (
             <button
               onClick={() => setSpeedMult((s) => (s === 1 ? 2 : 1))}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-black flex items-center gap-1 ${
+              className={`px-2.5 py-1.5 rounded-xl border text-[11px] lg:text-xs font-black flex items-center gap-1 ${
                 speedMult === 2
                   ? 'bg-amber-500/25 border-amber-400 text-amber-300'
                   : 'bg-slate-900 border-slate-700 text-slate-200'
               }`}
             >
-              <FastForward className="w-3.5 h-3.5" />
+              <FastForward className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
               {speedMult}x
             </button>
           ) : null}
@@ -576,7 +580,7 @@ export default function App() {
             title={muted ? '효과음 켜기' : '효과음 끄기'}
             className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-100"
           >
-            {muted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-cyan-300" />}
+            {muted ? <VolumeX className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-cyan-300" />}
           </button>
 
           <button
@@ -584,16 +588,51 @@ export default function App() {
             title="새 게임 시작"
             className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-100"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
           </button>
         </div>
       </header>
 
       {/* 중단: 시너지(좌) + TFT 육각 아레나(중앙) + 문장/조그레스/DPS(우) */}
-      <main className="flex-1 flex min-h-0 relative">
-        <SynergySidebar synergies={synergies} onHover={handleHover} />
+      <main className="flex-1 flex min-h-0 relative overflow-hidden">
+        {/* 데스크톱 좌측 시너지 바 */}
+        <div className="hidden lg:flex">
+          <SynergySidebar synergies={synergies} onHover={handleHover} />
+        </div>
 
-        <section className="flex-1 relative flex items-center justify-center bg-[#060a13]">
+        {/* TFT Mobile 좌/우 플로팅 드로어 버튼 (< lg) */}
+        <button
+          onClick={() => setMobileDrawer((d) => (d === 'synergy' ? 'none' : 'synergy'))}
+          className="lg:hidden absolute top-2 left-2 z-30 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/50 text-[11px] font-black text-cyan-200 flex items-center gap-1 shadow-lg"
+        >
+          <Layers className="w-3.5 h-3.5 text-amber-300" />
+          시너지 ({synergies.filter((s) => s.activeTier > 0).length})
+        </button>
+
+        <button
+          onClick={() => setMobileDrawer((d) => (d === 'info' ? 'none' : 'info'))}
+          className="lg:hidden absolute top-2 right-2 z-30 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-amber-500/50 text-[11px] font-black text-amber-200 flex items-center gap-1 shadow-lg"
+        >
+          <BarChart3 className="w-3.5 h-3.5 text-amber-300" />
+          문장·DPS
+        </button>
+
+        {/* TFT Mobile 좌측 시너지 드로어 오버레이 */}
+        {mobileDrawer === 'synergy' && (
+          <div className="lg:hidden absolute inset-y-0 left-0 z-40 flex shadow-2xl">
+            <div className="relative flex h-full">
+              <SynergySidebar synergies={synergies} onHover={handleHover} />
+              <button
+                onClick={() => setMobileDrawer('none')}
+                className="absolute top-2 right-2 p-1 rounded-lg bg-slate-800 text-slate-300"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <section className="flex-1 relative flex items-center justify-center bg-[#060a13] min-w-0">
           <HexBoard
             phase={phase}
             playerBoardUnits={boardUnits}
@@ -610,24 +649,38 @@ export default function App() {
           />
 
           {battleBanner && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-40 px-5 py-2 rounded-xl bg-slate-950/95 border border-amber-400/80 text-amber-200 font-extrabold text-sm shadow-2xl">
+            <div className="absolute top-12 lg:top-3 left-1/2 -translate-x-1/2 z-40 px-4 py-1.5 rounded-xl bg-slate-950/95 border border-amber-400/80 text-amber-200 font-extrabold text-xs lg:text-sm shadow-2xl whitespace-nowrap">
               {battleBanner}
             </div>
           )}
 
           {phase === 'prep' && (
-            <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[11px] text-slate-300 bg-slate-950/85 px-3.5 py-1 rounded-full border border-slate-700/80">
+            <div className="hidden sm:block absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[10px] lg:text-[11px] text-slate-300 bg-slate-950/85 px-3 py-1 rounded-full border border-slate-700/80 whitespace-nowrap">
               {selectedCrestIdx !== null
                 ? '✨ 문장을 장착할 디지몬을 클릭하세요!'
                 : selectedUnitUid
                 ? '이동할 아군 진영(파란 육각 칸) 또는 대기석을 클릭하세요'
-                : '드래그 또는 클릭으로 배치 · 마우스를 올리면 상세 정보 표시 · 워그레이몬 3★ + 메탈가루루몬 3★ = 오메가몬!'}
+                : '드래그/클릭 배치 · 마우스 호버 상세 · 워그레이몬 3★ + 메탈가루루몬 3★ = 오메가몬!'}
             </div>
           )}
         </section>
 
-        {/* 우측 패널: 조그레스 트래커 + 문장 인벤토리 + DPS 미터기 */}
-        <aside className="w-56 bg-slate-950/85 border-l border-slate-800/80 p-2.5 flex flex-col gap-2.5 overflow-y-auto custom-scroll shrink-0">
+        {/* 우측 패널: 데스크톱 상시 표시 + 모바일 드로어 오버레이 */}
+        <aside
+          className={`${
+            mobileDrawer === 'info'
+              ? 'flex absolute inset-y-0 right-0 z-40 shadow-2xl'
+              : 'hidden'
+          } lg:static lg:flex w-56 bg-slate-950/95 lg:bg-slate-950/85 border-l border-slate-800/80 p-2.5 flex-col gap-2.5 overflow-y-auto custom-scroll shrink-0`}
+        >
+          <div className="lg:hidden flex justify-end">
+            <button
+              onClick={() => setMobileDrawer('none')}
+              className="p-1 rounded-lg bg-slate-800 text-slate-300"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
           {/* ★ 오메가몬 조그레스 트래커 */}
           <div className="rounded-xl p-2.5 bg-gradient-to-br from-amber-950/45 via-slate-900/95 to-cyan-950/45 border border-amber-500/45">
             <div className="flex items-center gap-1.5 text-[11px] font-black text-amber-300">

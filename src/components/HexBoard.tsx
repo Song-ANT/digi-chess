@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { DIGIMONS } from '../data/digimons';
 import { CREST_ITEMS } from '../data/items';
 import { BOARD_COLS, BOARD_ROWS } from '../engine/combatEngine';
@@ -52,6 +52,26 @@ export const HexBoard: React.FC<Props> = ({
   const boardW = 56 + BOARD_COLS * COL_STEP + COL_STEP / 2 + 8;
   const boardH = 52 + (BOARD_ROWS - 1) * ROW_STEP + 60;
 
+  // TFT Mobile & Desktop 자동 반응형 스케일링 (어떤 화면 크기에서도 보드 잘림 0%)
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.9);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const sx = (rect.width - 12) / boardW;
+      const sy = (rect.height - 12) / boardH;
+      setScale(Math.max(0.42, Math.min(1.05, Math.min(sx, sy))));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [boardW, boardH]);
+
   const renderStars = (star: 1 | 2 | 3, isOmnimon: boolean) => {
     if (isOmnimon) {
       return (
@@ -66,16 +86,16 @@ export const HexBoard: React.FC<Props> = ({
   };
 
   return (
-    <div className="relative flex items-center justify-center w-full h-full overflow-hidden">
+    <div ref={wrapRef} className="relative flex items-center justify-center w-full h-full overflow-hidden touch-manipulation">
       {/* TFT 스타일 아레나 바닥 프레임 (배경과 확실히 대비!) */}
       <div
-        className="relative select-none rounded-3xl border border-slate-600/50 shadow-[0_20px_70px_rgba(0,0,0,0.85)]"
+        className="relative select-none rounded-3xl border border-slate-600/50 shadow-[0_20px_70px_rgba(0,0,0,0.85)] shrink-0"
         style={{
           width: boardW,
           height: boardH,
           background:
             'linear-gradient(180deg, rgba(127,29,29,0.28) 0%, rgba(30,27,46,0.92) 48%, rgba(14,58,82,0.92) 52%, rgba(8,47,73,0.42) 100%)',
-          transform: 'scale(var(--board-scale, 0.90))',
+          transform: `scale(${scale})`,
           transformOrigin: 'center center',
         }}
       >
