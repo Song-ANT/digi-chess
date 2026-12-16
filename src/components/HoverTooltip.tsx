@@ -121,7 +121,7 @@ export const HoverTooltip: React.FC<Props> = ({ target, pos, boardUnits }) => {
                 >
                   <div
                     style={{ borderColor: COST_COLORS[m.cost] }}
-                    className={`w-9 h-9 rounded-full border-2 overflow-hidden bg-white/95 flex items-center justify-center ${
+                    className={`w-9 h-9 rounded-full border-2 overflow-hidden bg-slate-900/90 flex items-center justify-center ${
                       deployed ? 'ring-2 ring-cyan-400/70' : ''
                     }`}
                   >
@@ -153,7 +153,7 @@ export const HoverTooltip: React.FC<Props> = ({ target, pos, boardUnits }) => {
     >
       {/* 헤더 */}
       <div className="flex items-center gap-2.5 border-b border-slate-800 pb-2.5">
-        <DigimonSprite defId={def.id} star={target.star} size={50} />
+        <DigimonSprite defId={def.id} star={target.star} size={54} variant="art" />
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-1">
             <span className="text-sm font-black text-white truncate">{st.name}</span>

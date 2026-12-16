@@ -18,7 +18,7 @@ export const EvolutionOverlay: React.FC<Props> = ({ event }) => {
             : 'bg-slate-950/92 border-cyan-400 shadow-[0_0_30px_rgba(56,189,248,0.4)]'
         }`}
       >
-        <DigimonSprite defId={event.defId} star={event.isJogress ? 1 : event.toStar} size={62} />
+        <DigimonSprite defId={event.defId} star={event.isJogress ? 1 : event.toStar} size={68} variant="art" />
         <div>
           <div className="text-[11px] font-black tracking-widest uppercase text-amber-300">
             {event.isJogress ? '⚡ JOGRESS EVOLUTION ⚡' : `★ ${event.toStar}성 디지몬 진화!`}
