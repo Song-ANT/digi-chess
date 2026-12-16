@@ -1,216 +1,189 @@
-// Auto-generated manifest of animated dot GIFs (idle, walking, attack, faint)
+// Auto-generated manifest of normalized square animated dot GIFs
 export type DotAnimState = 'idle' | 'walking' | 'attack' | 'faint';
 
 export const AVAILABLE_DOT_ANIMS: Record<string, DotAnimState[]> = {
   "agumon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "agumon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "agumon_3": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "blackagumon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "idle",
+    "walking"
   ],
   "blackagumon_3": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "diaboromon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "diaboromon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "diaboromon_3": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "gabumon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "idle",
+    "walking"
   ],
   "gabumon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
-  ],
-  "gabumon_3": [
+    "faint",
     "idle",
-    "walking",
-    "attack",
-    "faint"
+    "walking"
   ],
   "gatomon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "gatomon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "idle",
+    "walking"
   ],
   "guilmon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "guilmon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
-  ],
-  "guilmon_3": [
     "idle",
-    "walking",
-    "attack",
-    "faint"
+    "walking"
   ],
   "hawkmon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "hawkmon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "hawkmon_3": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "patamon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "patamon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "patamon_3": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "renamon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "renamon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "renamon_3": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "idle",
+    "walking"
   ],
   "tentomon_1": [
+    "faint",
     "idle",
-    "walking",
-    "attack",
-    "faint"
+    "walking"
   ],
   "tentomon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
-  ],
-  "tentomon_3": [
+    "faint",
     "idle",
-    "walking",
-    "attack",
-    "faint"
+    "walking"
   ],
   "terriermon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "idle",
+    "walking"
   ],
   "terriermon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "idle",
+    "walking"
   ],
   "terriermon_3": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "veemon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "veemon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ],
   "wormmon_1": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "idle",
+    "walking"
   ],
   "wormmon_2": [
-    "idle",
-    "walking",
     "attack",
-    "faint"
+    "faint",
+    "idle",
+    "walking"
   ]
 };
 
