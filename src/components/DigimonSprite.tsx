@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { DIGIMONS } from '../data/digimons';
+import { DotAnimState, getDigimonAnimUrl } from '../data/digimonAnims';
 import { getDigimonArtUrl, getDigimonDotUrl } from '../data/digimonImages';
 
 interface Props {
@@ -7,14 +8,18 @@ interface Props {
   star: 1 | 2 | 3;
   size?: number;
   variant?: 'dot' | 'art';
+  anim?: DotAnimState;
+  isHit?: boolean;
   className?: string;
 }
 
 export const DigimonSprite: React.FC<Props> = ({
   defId,
   star,
-  size = 50,
+  size = 52,
   variant = 'dot',
+  anim = 'idle',
+  isHit = false,
   className = '',
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
@@ -22,8 +27,15 @@ export const DigimonSprite: React.FC<Props> = ({
   if (!def) return null;
 
   const stage = def.stages[star - 1];
-  const imgUrl = variant === 'art' ? getDigimonArtUrl(defId, star) : getDigimonDotUrl(defId, star);
   const isOmnimon = def.icon === 'omnimon';
+
+  const animUrl = variant === 'dot' ? getDigimonAnimUrl(defId, star, anim) : null;
+  const imgUrl =
+    variant === 'art'
+      ? getDigimonArtUrl(defId, star)
+      : animUrl ?? getDigimonDotUrl(defId, star);
+
+  const hasNativeAnim = Boolean(animUrl);
 
   const glowFilter = isOmnimon
     ? 'drop-shadow(0 0 8px rgba(250,204,21,0.9)) drop-shadow(0 4px 6px rgba(0,0,0,0.85))'
@@ -33,14 +45,26 @@ export const DigimonSprite: React.FC<Props> = ({
     ? 'drop-shadow(0 0 5px rgba(56,189,248,0.75)) drop-shadow(0 3px 5px rgba(0,0,0,0.8))'
     : 'drop-shadow(0 3px 4px rgba(0,0,0,0.85))';
 
+  // 네이티브 GIF 애니메이션이 없는 도트는 CSS 모션으로 자연스럽게 생동감 부여
+  let motionClass = '';
+  if (variant === 'dot') {
+    if (anim === 'faint') {
+      motionClass = hasNativeAnim ? 'opacity-80 transition-opacity duration-700' : 'anim-dot-faint';
+    } else if (isHit) {
+      motionClass = 'anim-dot-hit';
+    } else if (!hasNativeAnim) {
+      if (anim === 'walking') motionClass = 'anim-dot-walk';
+      else if (anim === 'idle') motionClass = 'anim-dot-idle';
+    }
+  }
+
   if (!imgFailed) {
     return (
       <div
         style={{ width: size, height: size }}
         className={`relative shrink-0 flex items-center justify-center ${className}`}
       >
-        {/* 발밑 그림자 (필드 도트 입체감) */}
-        {variant === 'dot' && (
+        {variant === 'dot' && anim !== 'faint' && (
           <div
             className="absolute bottom-0.5 w-[72%] h-2 rounded-full blur-[2px] pointer-events-none"
             style={{
@@ -61,7 +85,7 @@ export const DigimonSprite: React.FC<Props> = ({
             filter: glowFilter,
             imageRendering: variant === 'dot' ? 'pixelated' : 'auto',
           }}
-          className="w-full h-full object-contain relative z-10"
+          className={`w-full h-full object-contain relative z-10 ${motionClass}`}
         />
       </div>
     );

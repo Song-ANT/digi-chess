@@ -117,8 +117,13 @@ export interface CombatUnit {
   damageDealt: number;
   items: string[];
   slots: 1 | 2;
-  lastAction?: 'attack' | 'skill' | 'hit' | 'heal';
+  lastAction?: 'attack' | 'skill' | 'hit' | 'heal' | 'walk';
   lastActionTick?: number;
+  animState: 'idle' | 'walking' | 'attack' | 'hit' | 'faint';
+  animTimer: number;
+  deathTimer: number;
+  lungeDx: number;
+  lungeDy: number;
   frontierAwakened?: boolean;
 }
 

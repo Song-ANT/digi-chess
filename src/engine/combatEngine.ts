@@ -259,6 +259,11 @@ function buildCombatUnit(
     damageDealt: 0,
     items,
     slots: def.slots,
+    animState: 'idle',
+    animTimer: 0,
+    deathTimer: 0,
+    lungeDx: 0,
+    lungeDy: 0,
   };
 }
 
@@ -347,6 +352,10 @@ export function stepCombat(
     target.mana = Math.min(target.maxMana, target.mana + 6);
     target.lastAction = 'hit';
     target.lastActionTick = tickCount;
+    if (target.hp > 0 && target.animState !== 'attack') {
+      target.animState = 'hit';
+      target.animTimer = 0.25;
+    }
 
     if (attacker.lifesteal > 0 && dmg > 0) {
       const heal = Math.round(dmg * attacker.lifesteal);
@@ -365,11 +374,30 @@ export function stepCombat(
 
     if (target.hp <= 0) {
       target.alive = false;
+      target.animState = 'faint';
+      target.deathTimer = 0.9;
+      target.lungeDx = 0;
+      target.lungeDy = 0;
     }
   };
 
   for (const unit of units) {
-    if (!unit.alive) continue;
+    if (!unit.alive) {
+      if (unit.deathTimer > 0) {
+        unit.deathTimer = Math.max(0, unit.deathTimer - dt);
+      }
+      continue;
+    }
+
+    // 애니메이션 타이머 및 돌진 복귀
+    if (unit.animTimer > 0) {
+      unit.animTimer = Math.max(0, unit.animTimer - dt);
+      if (unit.animTimer === 0) {
+        unit.animState = 'idle';
+        unit.lungeDx = 0;
+        unit.lungeDy = 0;
+      }
+    }
 
     // 프론티어 시너지: HP 50% 이하 각성!
     if (
@@ -430,6 +458,10 @@ export function stepCombat(
         if (hexDistance(nr, nc, target.row, target.col) < dist) {
           unit.row = nr;
           unit.col = nc;
+          unit.animState = 'walking';
+          unit.animTimer = 0.36;
+          unit.lungeDx = 0;
+          unit.lungeDy = 0;
         }
       }
       unit.attackCooldown = 0.38;
@@ -444,6 +476,12 @@ export function stepCombat(
       unit.mana = 0;
       unit.lastAction = 'skill';
       unit.lastActionTick = tickCount;
+      unit.animState = 'attack';
+      unit.animTimer = 0.5;
+      const dirX = Math.sign(target.col - unit.col);
+      const dirY = Math.sign(target.row - unit.row);
+      unit.lungeDx = dirX * 14;
+      unit.lungeDy = dirY * 14;
       unit.attackCooldown = Math.max(0.45, 1 / unit.attackSpeed);
 
       const baseSkillDmg = unit.atk * stage.skillPower * unit.skillPowerMult;
@@ -616,13 +654,19 @@ export function stepCombat(
         applyDamage(unit, target, baseSkillDmg * 1.15, true);
       }
     } else {
-      // 기본 공격 (근접: 발톱 할퀴기/돌진, 원거리: 에너지 투사체)
+      // 기본 공격 (근접: 적 방향으로 실제 돌진, 원거리: 발사 반동)
       unit.lastAction = 'attack';
       unit.lastActionTick = tickCount;
+      unit.animState = 'attack';
+      unit.animTimer = 0.35;
+      const isRanged = unit.range >= 2;
+      const dirX = Math.sign(target.col - unit.col);
+      const dirY = Math.sign(target.row - unit.row);
+      unit.lungeDx = isRanged ? -dirX * 6 : dirX * 22;
+      unit.lungeDy = isRanged ? -dirY * 6 : dirY * 22;
       unit.attackCooldown = 1 / unit.attackSpeed;
       unit.mana = Math.min(unit.maxMana, unit.mana + 12 + unit.manaOnHitBonus);
 
-      const isRanged = unit.range >= 2;
       sfx.playBasicAttack(isRanged);
 
       beams.push({

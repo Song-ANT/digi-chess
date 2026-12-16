@@ -42,3 +42,38 @@
   background-size: 300% 300%;
   animation: jogressShine 3s ease infinite;
 }
+
+@keyframes dotIdleBob {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  50% { transform: translateY(-3px) scaleY(1.03); }
+}
+
+@keyframes dotWalkHop {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50% { transform: translateY(-7px) rotate(3deg); }
+}
+
+@keyframes dotHitShake {
+  0%, 100% { transform: translateX(0); filter: brightness(1); }
+  25% { transform: translateX(-5px); filter: brightness(2.2); }
+  75% { transform: translateX(5px); filter: brightness(1.8); }
+}
+
+@keyframes dotFaintFall {
+  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  60% { transform: translateY(8px) rotate(-18deg) scale(0.92); opacity: 0.75; }
+  100% { transform: translateY(14px) rotate(-25deg) scale(0.85); opacity: 0; }
+}
+
+.anim-dot-idle {
+  animation: dotIdleBob 1.4s ease-in-out infinite;
+}
+.anim-dot-walk {
+  animation: dotWalkHop 0.34s ease-in-out infinite;
+}
+.anim-dot-hit {
+  animation: dotHitShake 0.22s ease-in-out;
+}
+.anim-dot-faint {
+  animation: dotFaintFall 0.85s ease-out forwards;
+}

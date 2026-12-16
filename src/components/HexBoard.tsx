@@ -252,10 +252,10 @@ export const HexBoard: React.FC<Props> = ({
             );
           })}
 
-        {/* 전투 페이즈: 실시간 유닛 */}
+        {/* 전투 페이즈: 실시간 유닛 (idle / walking / attack 돌진 / hit 피격 / faint 사망 모션!) */}
         {phase !== 'prep' &&
           combatUnits.map((u) => {
-            if (!u.alive) return null;
+            if (!u.alive && u.deathTimer <= 0) return null;
             const { x, y } = hexCenter(u.row, u.col);
             const def = DIGIMONS[u.defId];
             const st = def.stages[u.star - 1];
@@ -263,6 +263,12 @@ export const HexBoard: React.FC<Props> = ({
             const shieldPct = Math.max(0, Math.min(100, (u.shield / u.maxHp) * 100));
             const manaPct = Math.max(0, Math.min(100, (u.mana / u.maxMana) * 100));
             const isOmnimon = u.slots === 2;
+            const isDying = !u.alive;
+            const dotAnim = isDying
+              ? 'faint'
+              : u.animState === 'hit'
+              ? 'idle'
+              : u.animState;
 
             return (
               <div
@@ -275,61 +281,65 @@ export const HexBoard: React.FC<Props> = ({
                   top: y - 46,
                   width: 80,
                   height: 92,
+                  transform: `translate(${u.lungeDx}px, ${u.lungeDy}px)`,
+                  opacity: isDying ? Math.max(0.1, u.deathTimer / 0.9) : 1,
                 }}
-                className="absolute flex flex-col items-center justify-center transition-all duration-200 ease-out z-10"
+                className="absolute flex flex-col items-center justify-center transition-all duration-150 ease-out z-10"
               >
-                <div className="w-[68px] mb-0.5">
-                  <div className="flex justify-between items-center mb-0.5 px-0.5">
-                    {renderStars(u.star, isOmnimon)}
-                    {u.stunTimer > 0 && <span className="text-[9px] text-yellow-300 font-bold">⚡기절</span>}
-                  </div>
-                  <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-600 relative">
-                    <div
-                      className={`h-full transition-all duration-150 ${
-                        u.team === 'player' ? 'bg-emerald-400' : 'bg-rose-500'
-                      }`}
-                      style={{ width: `${hpPct}%` }}
-                    />
-                    {shieldPct > 0 && (
+                {!isDying && (
+                  <div className="w-[68px] mb-0.5">
+                    <div className="flex justify-between items-center mb-0.5 px-0.5">
+                      {renderStars(u.star, isOmnimon)}
+                      {u.stunTimer > 0 && <span className="text-[9px] text-yellow-300 font-bold">⚡기절</span>}
+                    </div>
+                    <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-600 relative">
                       <div
-                        className="absolute top-0 right-0 h-full bg-sky-300/85"
-                        style={{ width: `${Math.min(100, shieldPct)}%` }}
+                        className={`h-full transition-all duration-150 ${
+                          u.team === 'player' ? 'bg-emerald-400' : 'bg-rose-500'
+                        }`}
+                        style={{ width: `${hpPct}%` }}
                       />
-                    )}
+                      {shieldPct > 0 && (
+                        <div
+                          className="absolute top-0 right-0 h-full bg-sky-300/85"
+                          style={{ width: `${Math.min(100, shieldPct)}%` }}
+                        />
+                      )}
+                    </div>
+                    <div className="w-full h-1 bg-slate-950 rounded-full overflow-hidden mt-[1px]">
+                      <div
+                        className="h-full bg-cyan-400 transition-all duration-150"
+                        style={{ width: `${manaPct}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="w-full h-1 bg-slate-950 rounded-full overflow-hidden mt-[1px]">
-                    <div
-                      className="h-full bg-cyan-400 transition-all duration-150"
-                      style={{ width: `${manaPct}%` }}
-                    />
-                  </div>
-                </div>
+                )}
 
                 <div
                   className={`transition-transform duration-150 ${
-                    u.lastAction === 'skill'
-                      ? 'scale-125 -translate-y-1.5'
-                      : u.lastAction === 'attack'
-                      ? u.team === 'player'
-                        ? '-translate-y-2 scale-105'
-                        : 'translate-y-2 scale-105'
-                      : u.lastAction === 'hit'
-                      ? 'brightness-150 scale-95'
-                      : ''
+                    u.lastAction === 'skill' && u.animState === 'attack' ? 'scale-120' : ''
                   }`}
                 >
-                  <DigimonSprite defId={u.defId} star={u.star} size={isOmnimon ? 54 : 44} />
+                  <DigimonSprite
+                    defId={u.defId}
+                    star={u.star}
+                    size={isOmnimon ? 56 : 48}
+                    anim={dotAnim}
+                    isHit={u.animState === 'hit'}
+                  />
                 </div>
 
-                <span
-                  className={`text-[9px] font-bold px-1.5 py-0.5 rounded truncate max-w-[80px] border ${
-                    u.team === 'player'
-                      ? 'bg-slate-950/95 text-cyan-200 border-cyan-500/50'
-                      : 'bg-rose-950/95 text-rose-200 border-rose-500/60'
-                  }`}
-                >
-                  {st.name}
-                </span>
+                {!isDying && (
+                  <span
+                    className={`text-[9px] font-bold px-1.5 py-0.5 rounded truncate max-w-[80px] border ${
+                      u.team === 'player'
+                        ? 'bg-slate-950/95 text-cyan-200 border-cyan-500/50'
+                        : 'bg-rose-950/95 text-rose-200 border-rose-500/60'
+                    }`}
+                  >
+                    {st.name}
+                  </span>
+                )}
               </div>
             );
           })}
