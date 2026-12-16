@@ -376,9 +376,9 @@ export default function App() {
       setCombatUnits(res.units);
 
       const now = Date.now();
-      setFloats((prev) => [...prev.filter((f) => now - f.createdAt < 850), ...res.floats]);
+      setFloats((prev) => [...prev.filter((f) => now - f.createdAt < 900), ...res.floats]);
       setBeams((prev) => [
-        ...prev.filter((b) => now - b.createdAt < (b.isSkill ? 480 : 220)),
+        ...prev.filter((b) => now - b.createdAt < (b.isSkill ? 640 : 340)),
         ...res.beams,
       ]);
 
