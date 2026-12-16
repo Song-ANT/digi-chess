@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Coins, Heart, Play, FastForward, RotateCcw, Shield, Swords, Trophy, Sparkles, Crown } from 'lucide-react';
+import { Coins, Heart, Play, FastForward, RotateCcw, Shield, Swords, Trophy, Sparkles, Crown, Volume2, VolumeX } from 'lucide-react';
 import { DIGIMONS, LEVEL_XP_REQUIRED } from './data/digimons';
 import { CREST_ITEMS, CREST_LIST } from './data/items';
 import { STAGE_WAVES } from './data/stages';
 import { initCombatState, stepCombat } from './engine/combatEngine';
+import { sfx } from './engine/sfx';
 import {
   canJogressOmnimon,
   getSellValue,
@@ -60,6 +61,7 @@ export default function App() {
   const [floats, setFloats] = useState<FloatingEffect[]>([]);
   const [beams, setBeams] = useState<BeamEffect[]>([]);
   const [speedMult, setSpeedMult] = useState<1 | 2>(1);
+  const [muted, setMuted] = useState(false);
   const [battleBanner, setBattleBanner] = useState<string | null>(null);
   const [evoEvent, setEvoEvent] = useState<EvolutionEvent | null>(null);
 
@@ -375,7 +377,10 @@ export default function App() {
 
       const now = Date.now();
       setFloats((prev) => [...prev.filter((f) => now - f.createdAt < 850), ...res.floats]);
-      setBeams((prev) => [...prev.filter((b) => now - b.createdAt < 260), ...res.beams]);
+      setBeams((prev) => [
+        ...prev.filter((b) => now - b.createdAt < (b.isSkill ? 480 : 220)),
+        ...res.beams,
+      ]);
 
       let finalWinner = res.winner;
       if (!finalWinner && elapsedRef.current >= 45) {
@@ -561,6 +566,18 @@ export default function App() {
               {speedMult}x
             </button>
           ) : null}
+
+          <button
+            onClick={() => {
+              const next = !muted;
+              setMuted(next);
+              sfx.muted = next;
+            }}
+            title={muted ? '효과음 켜기' : '효과음 끄기'}
+            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-100"
+          >
+            {muted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-cyan-300" />}
+          </button>
 
           <button
             onClick={resetGame}

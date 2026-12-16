@@ -132,13 +132,32 @@ export interface FloatingEffect {
   createdAt: number;
 }
 
+export type VfxKind =
+  | 'basic_melee'
+  | 'basic_ranged'
+  | 'terra_force'
+  | 'cocytus_breath'
+  | 'omnimon_dual'
+  | 'seven_heavens'
+  | 'positron_laser'
+  | 'royal_saber'
+  | 'barrage'
+  | 'lightning'
+  | 'mandala'
+  | 'catastrophe'
+  | 'cross_slash';
+
 export interface BeamEffect {
   id: string;
+  vfx: VfxKind;
   fromRow: number;
   fromCol: number;
   toRow: number;
   toCol: number;
+  targets?: Array<{ row: number; col: number }>;
+  allies?: Array<{ row: number; col: number }>;
   color: string;
+  accentColor: string;
   isSkill: boolean;
   createdAt: number;
 }

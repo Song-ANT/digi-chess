@@ -3,6 +3,7 @@ import { DIGIMONS } from '../data/digimons';
 import { CREST_ITEMS } from '../data/items';
 import { BOARD_COLS, BOARD_ROWS } from '../engine/combatEngine';
 import { BeamEffect, CombatUnit, FloatingEffect, StageWaveDef, UnitInstance } from '../types/game';
+import { BattleVfxLayer } from './BattleVfxLayer';
 import { DigimonSprite } from './DigimonSprite';
 import { TooltipTarget } from './HoverTooltip';
 
@@ -304,7 +305,19 @@ export const HexBoard: React.FC<Props> = ({
                   </div>
                 </div>
 
-                <div className={u.lastAction === 'skill' ? 'scale-110 transition-transform' : ''}>
+                <div
+                  className={`transition-transform duration-150 ${
+                    u.lastAction === 'skill'
+                      ? 'scale-125 -translate-y-1.5'
+                      : u.lastAction === 'attack'
+                      ? u.team === 'player'
+                        ? '-translate-y-2 scale-105'
+                        : 'translate-y-2 scale-105'
+                      : u.lastAction === 'hit'
+                      ? 'brightness-150 scale-95'
+                      : ''
+                  }`}
+                >
                   <DigimonSprite defId={u.defId} star={u.star} size={isOmnimon ? 54 : 44} />
                 </div>
 
@@ -321,28 +334,8 @@ export const HexBoard: React.FC<Props> = ({
             );
           })}
 
-        {/* 전투 빔/투사체 오버레이 */}
-        <svg width={boardW} height={boardH} className="absolute inset-0 pointer-events-none z-20">
-          {beams.map((b) => {
-            const p1 = hexCenter(b.fromRow, b.fromCol);
-            const p2 = hexCenter(b.toRow, b.toCol);
-            return (
-              <g key={b.id}>
-                <line
-                  x1={p1.x}
-                  y1={p1.y}
-                  x2={p2.x}
-                  y2={p2.y}
-                  stroke={b.color}
-                  strokeWidth={b.isSkill ? 5 : 2}
-                  strokeLinecap="round"
-                  opacity={b.isSkill ? 0.9 : 0.7}
-                />
-                {b.isSkill && <circle cx={p2.x} cy={p2.y} r={16} fill={b.color} opacity={0.35} />}
-              </g>
-            );
-          })}
-        </svg>
+        {/* 원작 고증 전투 VFX 오버레이 */}
+        <BattleVfxLayer beams={beams} width={boardW} height={boardH} hexCenter={hexCenter} />
 
         {/* 데미지 / 스킬 플로팅 텍스트 */}
         {floats.map((f) => {

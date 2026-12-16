@@ -7,9 +7,48 @@ import {
   FloatingEffect,
   StageWaveDef,
   UnitInstance,
+  VfxKind,
 } from '../types/game';
+import { sfx } from './sfx';
 import { calculateSynergies, getTraitTier } from './synergyCalc';
 import { nextUid } from './shopLogic';
+
+function getSignatureSkillVfx(defId: string): {
+  vfx: VfxKind;
+  sfxKind: 'fire' | 'ice' | 'laser' | 'slash' | 'holy' | 'lightning' | 'omnimon';
+} {
+  switch (defId) {
+    case 'omnimon':
+      return { vfx: 'omnimon_dual', sfxKind: 'omnimon' };
+    case 'agumon':
+    case 'blackagumon':
+    case 'agunimon':
+    case 'agumonS':
+      return { vfx: 'terra_force', sfxKind: 'fire' };
+    case 'gabumon':
+    case 'lobomon':
+      return { vfx: 'cocytus_breath', sfxKind: 'ice' };
+    case 'patamon':
+    case 'gatomon':
+      return { vfx: 'seven_heavens', sfxKind: 'holy' };
+    case 'veemon':
+      return { vfx: 'positron_laser', sfxKind: 'laser' };
+    case 'guilmon':
+    case 'imperialdramonPM':
+      return { vfx: 'royal_saber', sfxKind: 'slash' };
+    case 'terriermon':
+    case 'impmon':
+      return { vfx: 'barrage', sfxKind: 'fire' };
+    case 'tentomon':
+      return { vfx: 'lightning', sfxKind: 'lightning' };
+    case 'renamon':
+      return { vfx: 'mandala', sfxKind: 'holy' };
+    case 'diaboromon':
+      return { vfx: 'catastrophe', sfxKind: 'laser' };
+    default:
+      return { vfx: 'cross_slash', sfxKind: 'slash' };
+  }
+}
 
 export const BOARD_ROWS = 6;
 export const BOARD_COLS = 7;
@@ -408,6 +447,8 @@ export function stepCombat(
       unit.attackCooldown = Math.max(0.45, 1 / unit.attackSpeed);
 
       const baseSkillDmg = unit.atk * stage.skillPower * unit.skillPowerMult;
+      const sig = getSignatureSkillVfx(unit.defId);
+      sfx.playSkill(sig.sfxKind);
 
       floats.push({
         id: nextUid('sk'),
@@ -420,19 +461,21 @@ export function stepCombat(
       });
 
       if (stage.skillType === 'dual_aoe') {
-        // 오메가몬 / 5코스트 초월 이중 광역!
         const targets = enemies.slice(0, 4);
+        beams.push({
+          id: nextUid('bm'),
+          vfx: sig.vfx,
+          fromRow: unit.row,
+          fromCol: unit.col,
+          toRow: target.row,
+          toCol: target.col,
+          targets: targets.map((t) => ({ row: t.row, col: t.col })),
+          color: stage.colorPrimary,
+          accentColor: stage.accentColor,
+          isSkill: true,
+          createdAt: now,
+        });
         targets.forEach((t) => {
-          beams.push({
-            id: nextUid('bm'),
-            fromRow: unit.row,
-            fromCol: unit.col,
-            toRow: t.row,
-            toCol: t.col,
-            color: stage.colorSecondary,
-            isSkill: true,
-            createdAt: now,
-          });
           applyDamage(unit, t, baseSkillDmg * 0.62, true);
           applyDamage(unit, t, baseSkillDmg * 0.55, true);
         });
@@ -440,32 +483,38 @@ export function stepCombat(
         const areaTargets = enemies.filter(
           (e) => hexDistance(target.row, target.col, e.row, e.col) <= 2
         );
+        beams.push({
+          id: nextUid('bm'),
+          vfx: sig.vfx,
+          fromRow: unit.row,
+          fromCol: unit.col,
+          toRow: target.row,
+          toCol: target.col,
+          targets: areaTargets.map((t) => ({ row: t.row, col: t.col })),
+          color: stage.colorPrimary,
+          accentColor: stage.accentColor,
+          isSkill: true,
+          createdAt: now,
+        });
         areaTargets.forEach((t) => {
-          beams.push({
-            id: nextUid('bm'),
-            fromRow: unit.row,
-            fromCol: unit.col,
-            toRow: t.row,
-            toCol: t.col,
-            color: stage.colorPrimary,
-            isSkill: true,
-            createdAt: now,
-          });
           applyDamage(unit, t, baseSkillDmg * (t.uid === target.uid ? 1 : 0.72), true);
         });
       } else if (stage.skillType === 'line') {
         const lineTargets = enemies.slice(0, 3);
+        beams.push({
+          id: nextUid('bm'),
+          vfx: sig.vfx,
+          fromRow: unit.row,
+          fromCol: unit.col,
+          toRow: target.row,
+          toCol: target.col,
+          targets: lineTargets.map((t) => ({ row: t.row, col: t.col })),
+          color: stage.colorPrimary,
+          accentColor: stage.accentColor,
+          isSkill: true,
+          createdAt: now,
+        });
         lineTargets.forEach((t) => {
-          beams.push({
-            id: nextUid('bm'),
-            fromRow: unit.row,
-            fromCol: unit.col,
-            toRow: t.row,
-            toCol: t.col,
-            color: stage.accentColor,
-            isSkill: true,
-            createdAt: now,
-          });
           applyDamage(unit, t, baseSkillDmg * 0.85, true);
         });
       } else if (stage.skillType === 'heal_aoe') {
@@ -473,6 +522,21 @@ export function stepCombat(
           .filter((a) => a.alive && a.team === unit.team)
           .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)
           .slice(0, 3);
+        const hitEnemies = enemies.slice(0, 2);
+        beams.push({
+          id: nextUid('bm'),
+          vfx: sig.vfx,
+          fromRow: unit.row,
+          fromCol: unit.col,
+          toRow: target.row,
+          toCol: target.col,
+          targets: hitEnemies.map((t) => ({ row: t.row, col: t.col })),
+          allies: allies.map((a) => ({ row: a.row, col: a.col })),
+          color: stage.colorPrimary,
+          accentColor: stage.accentColor,
+          isSkill: true,
+          createdAt: now,
+        });
         allies.forEach((a) => {
           const healAmt = Math.round(unit.atk * 2.1 * unit.skillPowerMult);
           a.hp = Math.min(a.maxHp, a.hp + healAmt);
@@ -486,21 +550,25 @@ export function stepCombat(
             createdAt: now,
           });
         });
-        enemies.slice(0, 2).forEach((t) => {
-          beams.push({
-            id: nextUid('bm'),
-            fromRow: unit.row,
-            fromCol: unit.col,
-            toRow: t.row,
-            toCol: t.col,
-            color: '#fde047',
-            isSkill: true,
-            createdAt: now,
-          });
+        hitEnemies.forEach((t) => {
           applyDamage(unit, t, baseSkillDmg * 0.8, true);
         });
       } else if (stage.skillType === 'buff_shield') {
         const allies = units.filter((a) => a.alive && a.team === unit.team).slice(0, 4);
+        beams.push({
+          id: nextUid('bm'),
+          vfx: sig.vfx,
+          fromRow: unit.row,
+          fromCol: unit.col,
+          toRow: target.row,
+          toCol: target.col,
+          targets: [{ row: target.row, col: target.col }],
+          allies: allies.map((a) => ({ row: a.row, col: a.col })),
+          color: stage.colorPrimary,
+          accentColor: stage.accentColor,
+          isSkill: true,
+          createdAt: now,
+        });
         allies.forEach((a) => {
           const sh = Math.round(unit.atk * 2.4 * unit.skillPowerMult);
           a.shield += sh;
@@ -514,58 +582,58 @@ export function stepCombat(
             createdAt: now,
           });
         });
-        beams.push({
-          id: nextUid('bm'),
-          fromRow: unit.row,
-          fromCol: unit.col,
-          toRow: target.row,
-          toCol: target.col,
-          color: stage.accentColor,
-          isSkill: true,
-          createdAt: now,
-        });
         applyDamage(unit, target, baseSkillDmg * 0.75, true);
       } else if (stage.skillType === 'stun') {
         beams.push({
           id: nextUid('bm'),
+          vfx: sig.vfx,
           fromRow: unit.row,
           fromCol: unit.col,
           toRow: target.row,
           toCol: target.col,
-          color: '#fde047',
+          targets: [{ row: target.row, col: target.col }],
+          color: stage.colorPrimary,
+          accentColor: '#fde047',
           isSkill: true,
           createdAt: now,
         });
         applyDamage(unit, target, baseSkillDmg, true);
         target.stunTimer = Math.max(target.stunTimer, 1.4);
       } else {
-        // single
         beams.push({
           id: nextUid('bm'),
+          vfx: sig.vfx,
           fromRow: unit.row,
           fromCol: unit.col,
           toRow: target.row,
           toCol: target.col,
+          targets: [{ row: target.row, col: target.col }],
           color: stage.colorPrimary,
+          accentColor: stage.accentColor,
           isSkill: true,
           createdAt: now,
         });
         applyDamage(unit, target, baseSkillDmg * 1.15, true);
       }
     } else {
-      // 기본 공격
+      // 기본 공격 (근접: 발톱 할퀴기/돌진, 원거리: 에너지 투사체)
       unit.lastAction = 'attack';
       unit.lastActionTick = tickCount;
       unit.attackCooldown = 1 / unit.attackSpeed;
       unit.mana = Math.min(unit.maxMana, unit.mana + 12 + unit.manaOnHitBonus);
 
+      const isRanged = unit.range >= 2;
+      sfx.playBasicAttack(isRanged);
+
       beams.push({
         id: nextUid('bm'),
+        vfx: isRanged ? 'basic_ranged' : 'basic_melee',
         fromRow: unit.row,
         fromCol: unit.col,
         toRow: target.row,
         toCol: target.col,
-        color: stage.accentColor,
+        color: stage.colorPrimary,
+        accentColor: stage.accentColor,
         isSkill: false,
         createdAt: now,
       });
