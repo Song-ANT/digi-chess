@@ -4,6 +4,7 @@ import { CREST_ITEMS } from '../data/items';
 import { BOARD_COLS, BOARD_ROWS } from '../engine/combatEngine';
 import { BeamEffect, CombatUnit, FloatingEffect, StageWaveDef, UnitInstance } from '../types/game';
 import { DigimonSprite } from './DigimonSprite';
+import { TooltipTarget } from './HoverTooltip';
 
 interface Props {
   phase: 'prep' | 'combat' | 'victory' | 'defeat';
@@ -16,7 +17,8 @@ interface Props {
   beams: BeamEffect[];
   onCellClick: (row: number, col: number) => void;
   onUnitClick: (unit: UnitInstance) => void;
-  onHoverUnit: (defId: string | null, star?: 1 | 2 | 3) => void;
+  onDropUnitOnCell: (unitUid: string, row: number, col: number) => void;
+  onHover: (target: TooltipTarget | null, e?: React.MouseEvent) => void;
 }
 
 const HEX_W = 86;
@@ -27,8 +29,8 @@ const COL_STEP = 90;
 function hexCenter(row: number, col: number) {
   const offsetX = row % 2 === 1 ? COL_STEP / 2 : 0;
   return {
-    x: 52 + col * COL_STEP + offsetX,
-    y: 48 + row * ROW_STEP,
+    x: 56 + col * COL_STEP + offsetX,
+    y: 52 + row * ROW_STEP,
   };
 }
 
@@ -43,42 +45,62 @@ export const HexBoard: React.FC<Props> = ({
   beams,
   onCellClick,
   onUnitClick,
-  onHoverUnit,
+  onDropUnitOnCell,
+  onHover,
 }) => {
-  const boardW = 52 + BOARD_COLS * COL_STEP + COL_STEP / 2;
-  const boardH = 48 + (BOARD_ROWS - 1) * ROW_STEP + 58;
+  const boardW = 56 + BOARD_COLS * COL_STEP + COL_STEP / 2 + 8;
+  const boardH = 52 + (BOARD_ROWS - 1) * ROW_STEP + 60;
 
   const renderStars = (star: 1 | 2 | 3, isOmnimon: boolean) => {
     if (isOmnimon) {
       return (
-        <span className="text-[10px] font-black tracking-tight px-1.5 py-0.2 rounded bg-gradient-to-r from-amber-400 via-rose-500 to-cyan-400 text-slate-950 shadow">
+        <span className="text-[10px] font-black tracking-tight px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-400 via-rose-500 to-cyan-400 text-slate-950 shadow">
           Ω 2칸
         </span>
       );
     }
     const color =
-      star === 3 ? 'text-amber-300 drop-shadow-[0_0_4px_#f59e0b]' : star === 2 ? 'text-sky-200' : 'text-slate-300';
+      star === 3 ? 'text-amber-300 drop-shadow-[0_0_5px_#f59e0b]' : star === 2 ? 'text-sky-200' : 'text-slate-200';
     return <span className={`text-[11px] leading-none font-bold ${color}`}>{'★'.repeat(star)}</span>;
   };
 
   return (
     <div className="relative flex items-center justify-center w-full h-full overflow-hidden">
+      {/* TFT 스타일 아레나 바닥 프레임 (배경과 확실히 대비!) */}
       <div
-        className="relative select-none"
+        className="relative select-none rounded-3xl border border-slate-600/50 shadow-[0_20px_70px_rgba(0,0,0,0.85)]"
         style={{
           width: boardW,
           height: boardH,
-          transform: 'scale(var(--board-scale, 0.92))',
+          background:
+            'linear-gradient(180deg, rgba(127,29,29,0.28) 0%, rgba(30,27,46,0.92) 48%, rgba(14,58,82,0.92) 52%, rgba(8,47,73,0.42) 100%)',
+          transform: 'scale(var(--board-scale, 0.90))',
           transformOrigin: 'center center',
         }}
       >
-        {/* 진영 구분선 */}
-        <div
-          className="absolute left-6 right-6 border-t border-dashed border-cyan-500/30 pointer-events-none"
-          style={{ top: 48 + 2.5 * ROW_STEP }}
-        />
+        {/* 적군/아군 구역 라벨 */}
+        <div className="absolute top-2 left-4 z-10 flex items-center gap-1.5 text-[10px] font-black tracking-wider text-rose-300/90 bg-rose-950/75 px-2 py-0.5 rounded-full border border-rose-500/40 pointer-events-none">
+          <span className="w-2 h-2 rounded-full bg-rose-500" />
+          ENEMY ZONE · 적 진영
+        </div>
+        <div className="absolute bottom-2 left-4 z-10 flex items-center gap-1.5 text-[10px] font-black tracking-wider text-cyan-200 bg-cyan-950/80 px-2 py-0.5 rounded-full border border-cyan-400/50 pointer-events-none">
+          <span className="w-2 h-2 rounded-full bg-cyan-400" />
+          ALLY ZONE · 아군 배치 가능
+        </div>
 
-        {/* 육각 타일들 */}
+        {/* 중앙 진영 경계선 + VS 배지 */}
+        <div
+          className="absolute left-5 right-5 flex items-center pointer-events-none z-10"
+          style={{ top: 52 + 2.5 * ROW_STEP - 9 }}
+        >
+          <div className="flex-1 h-[2px] bg-gradient-to-r from-transparent via-rose-500/60 to-cyan-400/80" />
+          <span className="mx-2 px-2 py-0.5 rounded-full bg-slate-950 border border-slate-600 text-[10px] font-black text-amber-300 shadow">
+            VS
+          </span>
+          <div className="flex-1 h-[2px] bg-gradient-to-r from-cyan-400/80 via-rose-500/60 to-transparent" />
+        </div>
+
+        {/* 육각 타일들 (적군 = 선명한 크림슨 테두리 / 아군 = 선명한 시안 테두리) */}
         {Array.from({ length: BOARD_ROWS }).map((_, row) =>
           Array.from({ length: BOARD_COLS }).map((__, col) => {
             const { x, y } = hexCenter(row, col);
@@ -105,6 +127,15 @@ export const HexBoard: React.FC<Props> = ({
                     onCellClick(row, col);
                   }
                 }}
+                onDragOver={(e) => {
+                  if (phase === 'prep' && isPlayerZone) e.preventDefault();
+                }}
+                onDrop={(e) => {
+                  if (phase !== 'prep' || !isPlayerZone) return;
+                  e.preventDefault();
+                  const uid = e.dataTransfer.getData('text/plain');
+                  if (uid) onDropUnitOnCell(uid, row, col);
+                }}
                 style={{
                   left: x - HEX_W / 2,
                   top: y - HEX_H / 2,
@@ -113,19 +144,23 @@ export const HexBoard: React.FC<Props> = ({
                 }}
                 className={`absolute hex-cell transition-all duration-150 flex items-center justify-center ${
                   isPlayerZone
-                    ? canPlaceHighlight
-                      ? 'bg-cyan-950/60 hover:bg-cyan-800/60 cursor-pointer ring-1 ring-cyan-400/40'
-                      : 'bg-slate-800/65 hover:bg-slate-700/70 cursor-pointer'
-                    : 'bg-rose-950/25'
-                } ${isSelected ? '!bg-amber-500/35' : ''}`}
+                    ? isSelected
+                      ? 'bg-amber-400'
+                      : canPlaceHighlight
+                      ? 'bg-cyan-400 hover:bg-amber-300 cursor-pointer'
+                      : 'bg-cyan-500/70 hover:bg-cyan-300 cursor-pointer'
+                    : 'bg-rose-500/55'
+                }`}
               >
                 <div
-                  className={`hex-cell w-[80px] h-[82px] flex items-center justify-center ${
+                  className={`hex-cell w-[80px] h-[82px] flex items-center justify-center transition-colors ${
                     isPlayerZone
                       ? isSelected
-                        ? 'bg-amber-500/20'
-                        : 'bg-[#0f172a]/85'
-                      : 'bg-[#160d18]/75'
+                        ? 'bg-amber-900/70'
+                        : canPlaceHighlight
+                        ? 'bg-[#0f344d] hover:bg-[#164e63]'
+                        : 'bg-[#122a40] hover:bg-[#1a3a57]'
+                      : 'bg-[#2a121c]'
                   }`}
                 />
               </div>
@@ -143,21 +178,22 @@ export const HexBoard: React.FC<Props> = ({
             return (
               <div
                 key={`preview-${idx}`}
-                onMouseEnter={() => onHoverUnit(e.defId, e.star)}
-                onMouseLeave={() => onHoverUnit(null)}
+                onMouseEnter={(ev) => onHover({ kind: 'unit', defId: e.defId, star: e.star }, ev)}
+                onMouseMove={(ev) => onHover({ kind: 'unit', defId: e.defId, star: e.star }, ev)}
+                onMouseLeave={() => onHover(null)}
                 style={{ left: x - 40, top: y - 44, width: 80, height: 88 }}
-                className="absolute flex flex-col items-center justify-center pointer-events-auto opacity-80 hover:opacity-100 transition-opacity"
+                className="absolute flex flex-col items-center justify-center pointer-events-auto opacity-90 hover:opacity-100 hover:scale-105 transition-all z-10"
               >
                 <div className="mb-0.5 shrink-0">{renderStars(e.star, def.slots === 2)}</div>
-                <DigimonSprite defId={e.defId} star={e.star} size={44} />
-                <span className="text-[10px] leading-tight py-0.5 font-semibold text-rose-200 bg-rose-950/85 px-1.5 rounded truncate max-w-[82px] border border-rose-500/40 shrink-0">
+                <DigimonSprite defId={e.defId} star={e.star} size={46} />
+                <span className="text-[10px] leading-tight py-0.5 font-bold text-rose-100 bg-rose-950/95 px-1.5 rounded truncate max-w-[82px] border border-rose-400/70 shrink-0 shadow">
                   {st.name}
                 </span>
               </div>
             );
           })}
 
-        {/* 준비 페이즈: 플레이어 보드 유닛 */}
+        {/* 준비 페이즈: 플레이어 보드 유닛 (드래그&드롭 + 클릭 + 호버 툴팁!) */}
         {phase === 'prep' &&
           playerBoardUnits.map((u) => {
             if (u.row === undefined || u.col === undefined) return null;
@@ -169,26 +205,32 @@ export const HexBoard: React.FC<Props> = ({
             return (
               <div
                 key={u.uid}
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('text/plain', u.uid);
+                  onHover(null);
+                }}
                 onClick={(ev) => {
                   ev.stopPropagation();
                   onUnitClick(u);
                 }}
-                onMouseEnter={() => onHoverUnit(u.defId, u.star)}
-                onMouseLeave={() => onHoverUnit(null)}
+                onMouseEnter={(ev) => onHover({ kind: 'unit', defId: u.defId, star: u.star, items: u.items }, ev)}
+                onMouseMove={(ev) => onHover({ kind: 'unit', defId: u.defId, star: u.star, items: u.items }, ev)}
+                onMouseLeave={() => onHover(null)}
                 style={{ left: x - 40, top: y - 44, width: 80, height: 88 }}
-                className={`absolute flex flex-col items-center justify-center cursor-pointer transition-transform ${
+                className={`absolute flex flex-col items-center justify-center cursor-grab active:cursor-grabbing transition-transform ${
                   isSelected ? 'scale-110 z-20' : 'hover:scale-105 z-10'
                 }`}
               >
-                <div className="flex items-center gap-0.5 mb-0.5">{renderStars(u.star, isOmnimon)}</div>
+                <div className="flex items-center gap-0.5 mb-0.5 shrink-0">{renderStars(u.star, isOmnimon)}</div>
                 <div className={`relative ${isOmnimon ? 'animate-pulse-glow' : ''}`}>
-                  <DigimonSprite defId={u.defId} star={u.star} size={isOmnimon ? 58 : 48} />
+                  <DigimonSprite defId={u.defId} star={u.star} size={isOmnimon ? 56 : 48} />
                 </div>
                 <span
-                  className={`text-[10px] font-bold px-1.5 rounded truncate max-w-[84px] border ${
+                  className={`text-[10px] leading-tight py-0.5 font-bold px-1.5 rounded truncate max-w-[84px] border shrink-0 shadow ${
                     isOmnimon
-                      ? 'bg-amber-950/90 text-amber-200 border-amber-400/70'
-                      : 'bg-slate-900/90 text-cyan-100 border-cyan-500/40'
+                      ? 'bg-amber-950/95 text-amber-200 border-amber-400'
+                      : 'bg-slate-950/95 text-cyan-100 border-cyan-400/70'
                   }`}
                 >
                   {st.name}
@@ -198,8 +240,7 @@ export const HexBoard: React.FC<Props> = ({
                     {u.items.map((itemId, i) => (
                       <span
                         key={i}
-                        title={CREST_ITEMS[itemId]?.name}
-                        className="text-[10px] bg-slate-900/90 rounded px-0.5 border border-slate-600"
+                        className="text-[10px] bg-slate-950/95 rounded px-0.5 border border-amber-400/60"
                       >
                         {CREST_ITEMS[itemId]?.icon}
                       </span>
@@ -225,8 +266,9 @@ export const HexBoard: React.FC<Props> = ({
             return (
               <div
                 key={u.uid}
-                onMouseEnter={() => onHoverUnit(u.defId, u.star)}
-                onMouseLeave={() => onHoverUnit(null)}
+                onMouseEnter={(ev) => onHover({ kind: 'unit', defId: u.defId, star: u.star, items: u.items }, ev)}
+                onMouseMove={(ev) => onHover({ kind: 'unit', defId: u.defId, star: u.star, items: u.items }, ev)}
+                onMouseLeave={() => onHover(null)}
                 style={{
                   left: x - 40,
                   top: y - 46,
@@ -235,13 +277,12 @@ export const HexBoard: React.FC<Props> = ({
                 }}
                 className="absolute flex flex-col items-center justify-center transition-all duration-200 ease-out z-10"
               >
-                {/* 성급 + HP/MP 바 */}
                 <div className="w-[68px] mb-0.5">
                   <div className="flex justify-between items-center mb-0.5 px-0.5">
                     {renderStars(u.star, isOmnimon)}
                     {u.stunTimer > 0 && <span className="text-[9px] text-yellow-300 font-bold">⚡기절</span>}
                   </div>
-                  <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-700 relative">
+                  <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-600 relative">
                     <div
                       className={`h-full transition-all duration-150 ${
                         u.team === 'player' ? 'bg-emerald-400' : 'bg-rose-500'
@@ -250,7 +291,7 @@ export const HexBoard: React.FC<Props> = ({
                     />
                     {shieldPct > 0 && (
                       <div
-                        className="absolute top-0 right-0 h-full bg-sky-300/80"
+                        className="absolute top-0 right-0 h-full bg-sky-300/85"
                         style={{ width: `${Math.min(100, shieldPct)}%` }}
                       />
                     )}
@@ -264,12 +305,14 @@ export const HexBoard: React.FC<Props> = ({
                 </div>
 
                 <div className={u.lastAction === 'skill' ? 'scale-110 transition-transform' : ''}>
-                  <DigimonSprite defId={u.defId} star={u.star} size={isOmnimon ? 56 : 44} />
+                  <DigimonSprite defId={u.defId} star={u.star} size={isOmnimon ? 54 : 44} />
                 </div>
 
                 <span
-                  className={`text-[9px] font-bold px-1 rounded truncate max-w-[80px] ${
-                    u.team === 'player' ? 'bg-slate-900/90 text-cyan-200' : 'bg-rose-950/90 text-rose-200'
+                  className={`text-[9px] font-bold px-1.5 py-0.5 rounded truncate max-w-[80px] border ${
+                    u.team === 'player'
+                      ? 'bg-slate-950/95 text-cyan-200 border-cyan-500/50'
+                      : 'bg-rose-950/95 text-rose-200 border-rose-500/60'
                   }`}
                 >
                   {st.name}
@@ -279,11 +322,7 @@ export const HexBoard: React.FC<Props> = ({
           })}
 
         {/* 전투 빔/투사체 오버레이 */}
-        <svg
-          width={boardW}
-          height={boardH}
-          className="absolute inset-0 pointer-events-none z-20"
-        >
+        <svg width={boardW} height={boardH} className="absolute inset-0 pointer-events-none z-20">
           {beams.map((b) => {
             const p1 = hexCenter(b.fromRow, b.fromCol);
             const p2 = hexCenter(b.toRow, b.toCol);
@@ -297,11 +336,9 @@ export const HexBoard: React.FC<Props> = ({
                   stroke={b.color}
                   strokeWidth={b.isSkill ? 5 : 2}
                   strokeLinecap="round"
-                  opacity={b.isSkill ? 0.88 : 0.65}
+                  opacity={b.isSkill ? 0.9 : 0.7}
                 />
-                {b.isSkill && (
-                  <circle cx={p2.x} cy={p2.y} r={16} fill={b.color} opacity={0.35} />
-                )}
+                {b.isSkill && <circle cx={p2.x} cy={p2.y} r={16} fill={b.color} opacity={0.35} />}
               </g>
             );
           })}
