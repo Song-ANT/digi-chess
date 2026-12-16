@@ -4,7 +4,7 @@ export function getDigimonArtUrl(defId: string, star: 1 | 2 | 3): string {
 }
 
 export function getDigimonDotUrl(defId: string, star: 1 | 2 | 3): string {
-  return `./dots/${defId}_${star}.png`;
+  return `./dots/${defId}_${star}.png?v=2`;
 }
 
 // Backward-compatible alias

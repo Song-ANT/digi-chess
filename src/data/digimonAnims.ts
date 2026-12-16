@@ -191,7 +191,7 @@ export function getDigimonAnimUrl(defId: string, star: 1 | 2 | 3, anim: DotAnimS
   const key = `${defId}_${star}`;
   const list = AVAILABLE_DOT_ANIMS[key];
   if (!list || list.length === 0) return null;
-  if (list.includes(anim)) return `./anims/${key}_${anim}.gif`;
-  if (list.includes('idle')) return `./anims/${key}_idle.gif`;
+  if (list.includes(anim)) return `./anims/${key}_${anim}.gif?v=2`;
+  if (list.includes('idle')) return `./anims/${key}_idle.gif?v=2`;
   return null;
 }
