@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    user-select: none;
+  }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 50% 0%, #0f1b33 0%, #070b14 70%);
+    color: #f1f5f9;
+    font-family: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+  }
+}
+
+.hex-cell {
+  clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.35);
+  border-radius: 9999px;
+}
+
+@keyframes jogressShine {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.jogress-btn {
+  background: linear-gradient(120deg, #f59e0b, #ef4444, #38bdf8, #a855f7, #f59e0b);
+  background-size: 300% 300%;
+  animation: jogressShine 3s ease infinite;
+}
